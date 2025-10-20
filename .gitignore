@@ -1,0 +1,16 @@
+*.xlsx
+*.pyc
+__pycache__/
+capio/sheet_builders/__pycache__/
+*.pyo
+*.pyd
+*.egg-info/
+*.eggs/
+.build/
+dist/
+.DS_Store
+.idea/
+.vscode/
+# Byte-compiled / optimized / DLL files
+*.so
+

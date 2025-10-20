@@ -1,0 +1,462 @@
+[
+  {
+    "event": {
+      "event_id": "evt_001",
+      "event_type": "SecurityIssue",
+      "payload": {
+        "holder_name": "Alice Johnson",
+        "group": "Founders & ESOP",
+        "security_class": "COMMON",
+        "shares_issued": 10000000,
+        "price_per_share": 0.001,
+        "investment_amount": 10000,
+        "round_name": "Initial",
+        "vesting_schedule": {
+          "vesting_type": "time_based",
+          "vesting_period_months": 48,
+          "cliff_months": 12
+        }
+      },
+      "meta": {
+        "created_at": "2023-01-01T00:00:00+00:00",
+        "event_clock_seq": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_002",
+      "event_type": "SecurityIssue",
+      "payload": {
+        "holder_name": "Bob Smith",
+        "group": "Founders & ESOP",
+        "security_class": "COMMON",
+        "shares_issued": 8000000,
+        "price_per_share": 0.001,
+        "investment_amount": 8000,
+        "round_name": "Initial"
+      },
+      "meta": {
+        "created_at": "2023-01-01T00:00:00+00:00",
+        "event_clock_seq": 1
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_003",
+      "event_type": "PoolIncrease",
+      "payload": {
+        "holder_name": "Employee Stock Option Pool",
+        "group": "Founders & ESOP",
+        "security_class": "ESOP",
+        "shares_added": 2000000,
+        "round_name": "Initial",
+        "pool_percentage": 10.0
+      },
+      "meta": {
+        "created_at": "2023-01-01T00:00:00+00:00",
+        "event_clock_seq": 2
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_004",
+      "event_type": "RoundClose",
+      "payload": {
+        "round_name": "Seed Round",
+        "pre_money_valuation": 5000000,
+        "new_money": 1000000,
+        "post_money_valuation": 6000000,
+        "price_per_share": 0.01,
+        "anti_dilution_type": "broad_based_weighted_average",
+        "pro_rata_enabled": true
+      },
+      "meta": {
+        "created_at": "2023-06-01T00:00:00+00:00",
+        "event_clock_seq": 3
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_005",
+      "event_type": "SecurityIssue",
+      "payload": {
+        "holder_name": "Seed Ventures LP",
+        "group": "Investors",
+        "security_class": "PREFERRED",
+        "shares_issued": 100000,
+        "price_per_share": 0.01,
+        "investment_amount": 1000000,
+        "round_name": "Seed Round",
+        "liquidation_preference": {
+          "multiple": 1.0,
+          "participating": false,
+          "cap": null
+        }
+      },
+      "meta": {
+        "created_at": "2023-06-01T00:00:00+00:00",
+        "event_clock_seq": 4
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_006",
+      "event_type": "SecurityIssue",
+      "payload": {
+        "holder_name": "Tech Angels Fund",
+        "group": "Investors",
+        "security_class": "SAFE_PRE",
+        "investment_amount": 500000,
+        "valuation_cap": 8000000,
+        "discount_percentage": 20.0,
+        "round_name": "Seed Round"
+      },
+      "meta": {
+        "created_at": "2023-06-01T00:00:00+00:00",
+        "event_clock_seq": 5
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_007",
+      "event_type": "SecurityIssue",
+      "payload": {
+        "holder_name": "Sarah Chen",
+        "group": "Employees",
+        "security_class": "OPTION_ISO",
+        "shares_issued": 50000,
+        "strike_price": 0.01,
+        "vesting_schedule": {
+          "vesting_type": "time_based",
+          "vesting_period_months": 48,
+          "cliff_months": 12
+        }
+      },
+      "meta": {
+        "created_at": "2023-07-01T00:00:00+00:00",
+        "event_clock_seq": 6
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_008",
+      "event_type": "SecurityIssue",
+      "payload": {
+        "holder_name": "Mike Rodriguez",
+        "group": "Employees",
+        "security_class": "OPTION_NSO",
+        "shares_issued": 30000,
+        "strike_price": 0.01,
+        "vesting_schedule": {
+          "vesting_type": "time_based",
+          "vesting_period_months": 36,
+          "cliff_months": 6
+        }
+      },
+      "meta": {
+        "created_at": "2023-07-01T00:00:00+00:00",
+        "event_clock_seq": 7
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_009",
+      "event_type": "Exercise",
+      "payload": {
+        "holder_name": "Sarah Chen",
+        "security_class_from": "OPTION_ISO",
+        "security_class_to": "COMMON",
+        "shares_exercised": 25000,
+        "exercise_price": 0.01,
+        "exercise_type": "cash",
+        "tax_withholding_shares": 0
+      },
+      "meta": {
+        "created_at": "2024-01-01T00:00:00+00:00",
+        "event_clock_seq": 8
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_010",
+      "event_type": "Conversion",
+      "payload": {
+        "holder_name": "Tech Angels Fund",
+        "security_class_from": "SAFE_PRE",
+        "security_class_to": "PREFERRED",
+        "conversion_price": 0.02,
+        "conversion_ratio": 1.0,
+        "shares_converted": 25000000,
+        "conversion_triggers": ["qualified_financing"],
+        "accrued_interest": 0
+      },
+      "meta": {
+        "created_at": "2024-03-01T00:00:00+00:00",
+        "event_clock_seq": 9
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_011",
+      "event_type": "RoundClose",
+      "payload": {
+        "round_name": "Series A",
+        "pre_money_valuation": 15000000,
+        "new_money": 3000000,
+        "post_money_valuation": 18000000,
+        "price_per_share": 0.05,
+        "anti_dilution_type": "broad_based_weighted_average",
+        "pro_rata_enabled": true
+      },
+      "meta": {
+        "created_at": "2024-03-01T00:00:00+00:00",
+        "event_clock_seq": 10
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_012",
+      "event_type": "SecurityIssue",
+      "payload": {
+        "holder_name": "Series A Ventures",
+        "group": "Investors",
+        "security_class": "PARTICIPATING_PREF",
+        "shares_issued": 60000000,
+        "price_per_share": 0.05,
+        "investment_amount": 3000000,
+        "round_name": "Series A",
+        "liquidation_preference": {
+          "multiple": 1.0,
+          "participating": true,
+          "cap": 4500000
+        }
+      },
+      "meta": {
+        "created_at": "2024-03-01T00:00:00+00:00",
+        "event_clock_seq": 11
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_013",
+      "event_type": "Transfer",
+      "payload": {
+        "from_holder": "Alice Johnson",
+        "to_holder": "Alice Johnson Trust",
+        "security_class": "COMMON",
+        "shares_transferred": 1000000,
+        "transfer_price": 0.05,
+        "transfer_type": "gift",
+        "restrictions": ["lockup_12_months"]
+      },
+      "meta": {
+        "created_at": "2024-04-01T00:00:00+00:00",
+        "event_clock_seq": 12
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_014",
+      "event_type": "Repurchase",
+      "payload": {
+        "holder_name": "Mike Rodriguez",
+        "security_class": "OPTION_NSO",
+        "shares_repurchased": 10000,
+        "repurchase_price": 0.01,
+        "repurchase_reason": "termination",
+        "vesting_acceleration": false
+      },
+      "meta": {
+        "created_at": "2024-05-01T00:00:00+00:00",
+        "event_clock_seq": 13
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_015",
+      "event_type": "Split",
+      "payload": {
+        "split_ratio": 2.0,
+        "affected_security_classes": ["COMMON", "PREFERRED", "OPTION_ISO", "OPTION_NSO"],
+        "adjustment_factor": 0.5,
+        "split_reason": "stock_split"
+      },
+      "meta": {
+        "created_at": "2024-06-01T00:00:00+00:00",
+        "event_clock_seq": 14
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_016",
+      "event_type": "PoolIncrease",
+      "payload": {
+        "holder_name": "Employee Stock Option Pool",
+        "group": "Founders & ESOP",
+        "security_class": "ESOP",
+        "shares_added": 1000000,
+        "round_name": "Series A",
+        "pool_percentage": 15.0
+      },
+      "meta": {
+        "created_at": "2024-06-01T00:00:00+00:00",
+        "event_clock_seq": 15
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_017",
+      "event_type": "SecurityIssue",
+      "payload": {
+        "holder_name": "David Kim",
+        "group": "Employees",
+        "security_class": "RSU",
+        "shares_issued": 20000,
+        "vesting_schedule": {
+          "vesting_type": "time_based",
+          "vesting_period_months": 24,
+          "cliff_months": 6
+        }
+      },
+      "meta": {
+        "created_at": "2024-07-01T00:00:00+00:00",
+        "event_clock_seq": 16
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_018",
+      "event_type": "TenderOffer",
+      "payload": {
+        "offer_price": 0.08,
+        "max_shares": 5000000,
+        "offer_period_start": "2024-08-01T00:00:00+00:00",
+        "offer_period_end": "2024-08-31T23:59:59+00:00",
+        "proration_factor": 0.8,
+        "eligible_security_classes": ["COMMON"]
+      },
+      "meta": {
+        "created_at": "2024-08-01T00:00:00+00:00",
+        "event_clock_seq": 17
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_019",
+      "event_type": "Forfeiture",
+      "payload": {
+        "holder_name": "Mike Rodriguez",
+        "security_class": "OPTION_NSO",
+        "shares_forfeited": 15000,
+        "forfeiture_reason": "termination",
+        "return_to_pool": true
+      },
+      "meta": {
+        "created_at": "2024-09-01T00:00:00+00:00",
+        "event_clock_seq": 18
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_020",
+      "event_type": "Redemption",
+      "payload": {
+        "holder_name": "Early Investor LLC",
+        "security_class": "PREFERRED",
+        "shares_redeemed": 10000,
+        "redemption_price": 0.05,
+        "redemption_reason": "voluntary"
+      },
+      "meta": {
+        "created_at": "2024-10-01T00:00:00+00:00",
+        "event_clock_seq": 19
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_021",
+      "event_type": "ChangeOfControl",
+      "payload": {
+        "transaction_type": "acquisition",
+        "transaction_value": 50000000,
+        "per_share_value": 0.25,
+        "acceleration_triggers": ["single_trigger"],
+        "affected_security_classes": ["OPTION_ISO", "OPTION_NSO", "RSU"]
+      },
+      "meta": {
+        "created_at": "2024-11-01T00:00:00+00:00",
+        "event_clock_seq": 20
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_022",
+      "event_type": "TokenGenerationEvent",
+      "payload": {
+        "token_name": "CompanyToken",
+        "total_supply": 1000000000,
+        "token_price": 0.1,
+        "conversion_ratio": 1.0,
+        "utility_rights": ["governance", "rewards"],
+        "linked_security_class": "COMMON"
+      },
+      "meta": {
+        "created_at": "2024-12-01T00:00:00+00:00",
+        "event_clock_seq": 21
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_023",
+      "event_type": "Rebase",
+      "payload": {
+        "rebase_factor": 1.5,
+        "affected_security_classes": ["COMMON"],
+        "price_adjustment": 0.67,
+        "rebase_reason": "valuation_adjustment"
+      },
+      "meta": {
+        "created_at": "2025-01-01T00:00:00+00:00",
+        "event_clock_seq": 22
+      }
+    }
+  },
+  {
+    "event": {
+      "event_id": "evt_024",
+      "event_type": "Merge",
+      "payload": {
+        "from_security_class": "COMMON_CLASS_B",
+        "to_security_class": "COMMON",
+        "merge_ratio": 1.0,
+        "merge_reason": "class_consolidation"
+      },
+      "meta": {
+        "created_at": "2025-02-01T00:00:00+00:00",
+        "event_clock_seq": 23
+      }
+    }
+  }
+]

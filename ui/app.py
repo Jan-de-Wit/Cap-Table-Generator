@@ -9,9 +9,6 @@ import streamlit as st
 from capio.api import get_events
 from capio.api import get_snapshot
 from capio.excel_export import build_workbook
-from core.auth import Principal
-from core.auth import Role
-from core.config import PolicyConfig
 from typing import Literal
 
 
@@ -26,9 +23,8 @@ st.title("Cap Table Engine — Audit Workbook")
 
 if st.button("Generate Excel"):
     store_path = Path(store_file)
-    principal = Principal(user_id="demo_user", role=Role.COMPANY_ADMIN)
-    events = get_events(store_path, principal)
-    snap = get_snapshot(store_path, PolicyConfig(), principal)
+    events = get_events(store_path)
+    snap = get_snapshot(store_path)
 
     events_df = pd.DataFrame([
         {
@@ -42,9 +38,9 @@ if st.button("Generate Excel"):
     ])
     snap_df = pd.DataFrame([
         {
-            "version": snap.version,
-            "as_of_events": snap.as_of_events,
-            "repro_hash": snap.reproducibility_hash,
+            "version": snap["version"],
+            "as_of_events": snap["as_of_events"],
+            "repro_hash": snap["repro_hash"],
         }
     ])
 
@@ -53,7 +49,6 @@ if st.button("Generate Excel"):
     )
     xlsx_bytes = build_workbook(
         events_df=events_df,
-        snapshot_df=snap_df,
         include_formulas=include_formulas,
         engine=engine_lit,
     )
@@ -64,4 +59,3 @@ if st.button("Generate Excel"):
         file_name="cap_table_audit.xlsx",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
-

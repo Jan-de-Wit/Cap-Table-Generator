@@ -1,7 +1,7 @@
 [project]
-name = "cap-table-engine"
+name = "cap-table-json-to-excel"
 version = "0.0.1"
-description = "Deterministic, auditable capitalization table engine and application"
+description = "Convert JSON cap table events to Excel workbooks with formula-driven calculations"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Jan de Wit" }]
@@ -45,5 +45,4 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["core*", "models*", "capio*", "ui*"]
-
+include = ["models*", "capio*", "ui*"]

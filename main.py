@@ -2,38 +2,50 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from core.config import PolicyConfig
-from core.config import config_fingerprint
-from core.config import resolve_config
-from core.logging import get_logger
-from core.logging import setup_logging
+from capio.api import get_events
+from capio.excel_export import build_workbook
+import pandas as pd
 
 
 def demo() -> int:
-    setup_logging()
-    logger = get_logger(__name__)
-
-    default = PolicyConfig()
-    cfg = resolve_config(
-        default=default.__dict__,
-        charter_file=Path("charter_policy.json"),
-        override={"treasury_method": "new_shares"},
+    """Simple demo of JSON to Excel conversion."""
+    json_path = Path("sample_events_all_types.json")
+    
+    if not json_path.exists():
+        print(f"Error: {json_path} not found")
+        return 1
+    
+    # Load events from JSON
+    events = get_events(json_path)
+    print(f"Loaded {len(events)} events from {json_path}")
+    
+    # Convert to DataFrame
+    events_df = pd.DataFrame([
+        {
+            "event_id": e.event.event_id,
+            "event_type": getattr(e.event.event_type, "value", e.event.event_type),
+            "payload": e.event.payload,
+            "created_at": e.event.meta.created_at,
+            "created_by": e.event.meta.created_by,
+        }
+        for e in events
+    ])
+    
+    # Generate Excel workbook
+    xlsx_bytes = build_workbook(
+        events_df=events_df,
+        include_formulas=True,
+        engine="xlsxwriter"
     )
-    fp = config_fingerprint(cfg)
-
-    logger.info(
-        "policy_config_resolved",
-        extra={
-            "anti_dilution_method": cfg.anti_dilution_method,
-            "treasury_method": cfg.treasury_method,
-            "rounding_policy": cfg.rounding_policy,
-            "fingerprint": fp,
-        },
-    )
-    print(f"Policy fingerprint: {fp}")
+    
+    # Save to file
+    output_path = Path("cap_table_output.xlsx")
+    with open(output_path, "wb") as f:
+        f.write(xlsx_bytes)
+    
+    print(f"Excel workbook saved to {output_path}")
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(demo())
-
