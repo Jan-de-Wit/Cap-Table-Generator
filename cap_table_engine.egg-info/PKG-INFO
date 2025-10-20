@@ -1,0 +1,55 @@
+Metadata-Version: 2.4
+Name: cap-table-engine
+Version: 0.0.1
+Summary: Deterministic, auditable capitalization table engine and application
+Author: Jan de Wit
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: pandas>=2.0
+Requires-Dist: streamlit>=1.30
+Requires-Dist: xlsxwriter>=3.1
+Requires-Dist: openpyxl>=3.1
+
+# Cap Table Engine & Application
+
+Deterministic, auditable capitalization table engine with Excel audit workbooks and Streamlit UI.
+
+## Setup
+
+1. Python >= 3.10 recommended. Create and activate a virtual environment:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+2. Install dependencies:
+
+```bash
+pip install -e .
+pip install ruff mypy pytest
+```
+
+## Development
+
+- Lint: `ruff check .`
+- Types: `mypy .`
+- Tests: `pytest`
+
+## Project Structure
+
+- `models/` — dataclasses/enums
+- `core/` — numeric policy, config, reducers, engines
+- `io/` — import/export, Excel helpers, APIs
+- `ui/` — Streamlit app
+- `tests/` — unit/integration tests
+
+## Excel Export
+
+Authoritative results computed in Python. Excel mirrors critical formulas for human audit using tables, named ranges, and structured references.
+
+## Run UI (placeholder)
+
+```bash
+streamlit run ui/app.py
+```
