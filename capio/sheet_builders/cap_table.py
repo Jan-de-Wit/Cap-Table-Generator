@@ -95,14 +95,10 @@ class CapTableBuilder(BaseSheetBuilder):
                         
                         # New (#) formula - sum shares from issuances for this holder and round
                         stakeholder_cell = f'$A{current_row+1}'  # Stakeholder name in column A
+                        round_cell = f'"{round_name}"'
                         
-                        # Create formula to sum shares from Holdings sheet tables
-                        # Use regular cell references instead of table column references
-                        new_shares_formula = (
-                            f'=IFERROR('
-                            f'SUMIFS(Holdings!$D$6:$D$13, Holdings!$B$6:$B$13, {stakeholder_cell}, Holdings!$A$6:$A$13, "{round_name}"), '
-                            f'0)'
-                        )
+                        # Create formula to sum shares from Holdings sheet tbl_Issuances table
+                        new_shares_formula = f'=SUMIFS(tbl_Issuances[NewShares], tbl_Issuances[Holder], {stakeholder_cell}, tbl_Issuances[Round], {round_cell})'
                         
                         worksheet.write_formula(
                             current_row, round_col_start + 1,
@@ -113,6 +109,13 @@ class CapTableBuilder(BaseSheetBuilder):
                         worksheet.write_formula(
                             current_row, round_col_start + 2,
                             f'=IFERROR({chr(65+round_col_start)}{current_row+1} + {chr(65+round_col_start+1)}{current_row+1}, 0)'
+                        )
+                        
+                        # (%) formula - Total / Total shares in round
+                        total_shares_formula = f'=SUMIFS(tbl_Issuances[NewShares], tbl_Issuances[Round], {round_cell})'
+                        worksheet.write_formula(
+                            current_row, round_col_start + 3,
+                            f'=IF({total_shares_formula} > 0, {chr(65+round_col_start+2)}{current_row+1} / {total_shares_formula}, 0)'
                         )
                         
                         # Spacer column (empty)

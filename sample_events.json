@@ -10,7 +10,7 @@
         "security_class": "COMMON",
         "shares_issued": 10000000,
         "price_per_share": 0.001,
-        "total_value": 10000,
+        "investment_amount": 10000,
         "vesting_schedule": {
           "type": "time_based",
           "cliff_months": 12,
@@ -39,9 +39,9 @@
         "holder_name": "Bob Smith",
         "group": "Founders & ESOP",
         "security_class": "COMMON",
-        "shares_issued": 10000000,
+        "shares_issued": 8000000,
         "price_per_share": 0.001,
-        "total_value": 10000,
+        "investment_amount": 8000,
         "vesting_schedule": {
           "type": "time_based",
           "cliff_months": 12,
@@ -52,8 +52,8 @@
       "meta": {
         "source_doc_hash": "doc_founder_grant_2023",
         "created_by": "company_admin",
-        "created_at": "2023-01-01T00:05:00+00:00",
-        "event_clock_iso": "2023-01-01T00:05:00.000000+00:00",
+        "created_at": "2023-01-01T00:00:00+00:00",
+        "event_clock_iso": "2023-01-01T00:00:00.000000+00:00",
         "event_clock_seq": 1
       },
       "version": 1
@@ -66,19 +66,18 @@
       "event_id": "evt_003",
       "event_type": "PoolIncrease",
       "payload": {
-        "pool_name": "ESOP",
+        "holder_id": "esop_pool",
         "holder_name": "Employee Stock Option Pool",
         "group": "Founders & ESOP",
+        "security_class": "ESOP",
         "shares_added": 2000000,
-        "total_pool_size": 2000000,
-        "pool_percentage": 9.09,
-        "allocation_method": "pre_money"
+        "pool_type": "option_pool"
       },
       "meta": {
-        "source_doc_hash": "doc_esop_setup_2023",
+        "source_doc_hash": "doc_esop_creation_2023",
         "created_by": "company_admin",
-        "created_at": "2023-01-01T00:10:00+00:00",
-        "event_clock_iso": "2023-01-01T00:10:00.000000+00:00",
+        "created_at": "2023-01-01T00:00:00+00:00",
+        "event_clock_iso": "2023-01-01T00:00:00.000000+00:00",
         "event_clock_seq": 2
       },
       "version": 1
@@ -92,27 +91,18 @@
       "event_type": "RoundClose",
       "payload": {
         "round_name": "Seed Round",
-        "round_date": "2023-01-15",
-        "pre_money_valuation": 5000000,
-        "new_money": 2000000,
-        "post_money_valuation": 7000000,
-        "price_per_share": 0.227,
-        "currency": "USD",
-        "params": [
-          {"key": "pre_money_valuation", "value": 5000000},
-          {"key": "new_money", "value": 2000000},
-          {"key": "post_money_valuation", "value": 7000000},
-          {"key": "price_per_share", "value": 0.227},
-          {"key": "esop_target_pct_post", "value": 0.15},
-          {"key": "anti_dilution_type", "value": "broad_based_weighted_average"},
-          {"key": "pro_rata_enabled", "value": true}
-        ]
+        "round_type": "equity",
+        "pre_money_valuation": 8000000,
+        "new_money": 1500000,
+        "post_money_valuation": 9500000,
+        "price_per_share": 0.01,
+        "currency": "USD"
       },
       "meta": {
-        "source_doc_hash": "doc_seed_round_2023",
-        "created_by": "finance_ops",
-        "created_at": "2023-01-15T10:00:00+00:00",
-        "event_clock_iso": "2023-01-15T10:00:00.000000+00:00",
+        "source_doc_hash": "doc_seed_round_close_2023",
+        "created_by": "company_admin",
+        "created_at": "2023-06-01T00:00:00+00:00",
+        "event_clock_iso": "2023-06-01T00:00:00.000000+00:00",
         "event_clock_seq": 3
       },
       "version": 1
@@ -125,36 +115,28 @@
       "event_id": "evt_005",
       "event_type": "SecurityIssue",
       "payload": {
-        "holder_id": "seed_investor_1",
-        "holder_name": "Acme Ventures",
+        "holder_id": "investor_1",
+        "holder_name": "Seed Ventures LP",
         "group": "Investors",
         "security_class": "PREFERRED",
-        "security_series": "SEED",
-        "investment_amount": 2000000,
-        "price_per_share": 0.227,
-        "liquidation_preference": {
-          "multiple": 1.0,
-          "participating": false
-        },
-        "anti_dilution": {
-          "type": "broad_based_weighted_average",
-          "denominator_includes_pool": true
-        },
-        "conversion_rights": {
-          "automatic_conversion_triggers": ["qualified_ipo", "majority_vote"],
-          "conversion_ratio": 1.0
-        }
+        "shares_issued": 100000,
+        "price_per_share": 0.01,
+        "investment_amount": 1000000,
+        "round_name": "Seed Round",
+        "liquidation_preference": 1.0,
+        "participation": false,
+        "anti_dilution": "broad_based_weighted_average"
       },
       "meta": {
-        "source_doc_hash": "doc_seed_round_2023",
-        "created_by": "counsel",
-        "created_at": "2023-01-15T10:05:00+00:00",
-        "event_clock_iso": "2023-01-15T10:05:00.000000+00:00",
+        "source_doc_hash": "doc_seed_investment_2023",
+        "created_by": "company_admin",
+        "created_at": "2023-06-01T00:00:00+00:00",
+        "event_clock_iso": "2023-06-01T00:00:00.000000+00:00",
         "event_clock_seq": 4
       },
       "version": 1
     },
-    "hash": "e5f6789012345678901234567890abcdef1234567890abcdef1234567890a",
+    "hash": "e5f6789012345678901234567890abcdef1234567890abcdef1234567890",
     "tags": {}
   },
   {
@@ -162,31 +144,25 @@
       "event_id": "evt_006",
       "event_type": "SecurityIssue",
       "payload": {
-        "holder_id": "employee_1",
-        "holder_name": "Sarah Chen",
-        "group": "Direct shareholders",
-        "security_class": "OPTION_NSO",
-        "shares_issued": 100000,
-        "strike_price": 0.227,
-        "total_value": 22700,
-        "vesting_schedule": {
-          "type": "time_based",
-          "cliff_months": 12,
-          "vesting_months": 48,
-          "vested_shares": 0
-        },
-        "expiration_date": "2033-01-15"
+        "holder_id": "investor_2",
+        "holder_name": "Tech Angels Fund",
+        "group": "Investors",
+        "security_class": "SAFE_PRE",
+        "investment_amount": 500000,
+        "valuation_cap": 8000000,
+        "discount_percentage": 20.0,
+        "round_name": "Seed Round"
       },
       "meta": {
-        "source_doc_hash": "doc_employee_grant_2023",
+        "source_doc_hash": "doc_safe_investment_2023",
         "created_by": "company_admin",
-        "created_at": "2023-02-01T09:00:00+00:00",
-        "event_clock_iso": "2023-02-01T09:00:00.000000+00:00",
+        "created_at": "2023-06-01T00:00:00+00:00",
+        "event_clock_iso": "2023-06-01T00:00:00.000000+00:00",
         "event_clock_seq": 5
       },
       "version": 1
     },
-    "hash": "f6789012345678901234567890abcdef1234567890abcdef1234567890ab",
+    "hash": "f6789012345678901234567890abcdef1234567890abcdef12345678901",
     "tags": {}
   },
   {
@@ -194,31 +170,30 @@
       "event_id": "evt_007",
       "event_type": "SecurityIssue",
       "payload": {
-        "holder_id": "advisor_1",
-        "holder_name": "Dr. Michael Rodriguez",
-        "group": "Direct shareholders",
-        "security_class": "OPTION_NSO",
+        "holder_id": "employee_1",
+        "holder_name": "Sarah Chen",
+        "group": "Employees",
+        "security_class": "OPTION_ISO",
         "shares_issued": 50000,
-        "strike_price": 0.227,
-        "total_value": 11350,
+        "exercise_price": 0.01,
         "vesting_schedule": {
           "type": "time_based",
-          "cliff_months": 6,
-          "vesting_months": 24,
+          "cliff_months": 12,
+          "vesting_months": 48,
           "vested_shares": 0
         },
-        "expiration_date": "2033-02-01"
+        "expiration_date": "2033-07-01T00:00:00+00:00"
       },
       "meta": {
-        "source_doc_hash": "doc_advisor_grant_2023",
+        "source_doc_hash": "doc_employee_grant_2023",
         "created_by": "company_admin",
-        "created_at": "2023-02-01T10:00:00+00:00",
-        "event_clock_iso": "2023-02-01T10:00:00.000000+00:00",
+        "created_at": "2023-07-01T00:00:00+00:00",
+        "event_clock_iso": "2023-07-01T00:00:00.000000+00:00",
         "event_clock_seq": 6
       },
       "version": 1
     },
-    "hash": "6789012345678901234567890abcdef1234567890abcdef1234567890abc",
+    "hash": "6789012345678901234567890abcdef1234567890abcdef123456789012",
     "tags": {}
   },
   {
@@ -226,245 +201,209 @@
       "event_id": "evt_008",
       "event_type": "SecurityIssue",
       "payload": {
-        "holder_id": "safe_investor_1",
-        "holder_name": "Beta Capital",
-        "group": "Investors",
-        "security_class": "SAFE_POST",
-        "investment_amount": 500000,
-        "valuation_cap": 8000000,
-        "discount_percentage": 20,
-        "conversion_triggers": ["qualified_financing", "liquidation_event", "ipo"],
-        "most_favored_nation": true,
-        "is_post_money": true
+        "holder_id": "employee_2",
+        "holder_name": "Mike Rodriguez",
+        "group": "Employees",
+        "security_class": "OPTION_NSO",
+        "shares_issued": 30000,
+        "exercise_price": 0.01,
+        "vesting_schedule": {
+          "type": "time_based",
+          "cliff_months": 12,
+          "vesting_months": 48,
+          "vested_shares": 0
+        },
+        "expiration_date": "2033-07-01T00:00:00+00:00"
       },
       "meta": {
-        "source_doc_hash": "doc_safe_2023",
-        "created_by": "finance_ops",
-        "created_at": "2023-03-01T14:00:00+00:00",
-        "event_clock_iso": "2023-03-01T14:00:00.000000+00:00",
+        "source_doc_hash": "doc_employee_grant_2023",
+        "created_by": "company_admin",
+        "created_at": "2023-07-01T00:00:00+00:00",
+        "event_clock_iso": "2023-07-01T00:00:00.000000+00:00",
         "event_clock_seq": 7
       },
       "version": 1
     },
-    "hash": "789012345678901234567890abcdef1234567890abcdef1234567890abcd",
+    "hash": "789012345678901234567890abcdef1234567890abcdef1234567890123",
     "tags": {}
   },
   {
     "event": {
       "event_id": "evt_009",
-      "event_type": "SecurityIssue",
+      "event_type": "Exercise",
       "payload": {
-        "holder_id": "bridge_note_1",
-        "holder_name": "Gamma Lending",
-        "group": "Investors",
-        "security_class": "NOTE",
-        "principal_amount": 300000,
-        "interest_rate": 8.0,
-        "maturity_date": "2024-03-01",
-        "valuation_cap": 10000000,
-        "discount_percentage": 15,
-        "conversion_triggers": ["qualified_financing", "maturity", "liquidation_event"]
+        "holder_id": "employee_1",
+        "holder_name": "Sarah Chen",
+        "group": "Employees",
+        "security_class_from": "OPTION_ISO",
+        "security_class_to": "COMMON",
+        "shares_exercised": 25000,
+        "exercise_price": 0.01,
+        "investment_amount": 250
       },
       "meta": {
-        "source_doc_hash": "doc_bridge_note_2023",
-        "created_by": "counsel",
-        "created_at": "2023-03-15T16:00:00+00:00",
-        "event_clock_iso": "2023-03-15T16:00:00.000000+00:00",
+        "source_doc_hash": "doc_option_exercise_2023",
+        "created_by": "company_admin",
+        "created_at": "2023-08-01T00:00:00+00:00",
+        "event_clock_iso": "2023-08-01T00:00:00.000000+00:00",
         "event_clock_seq": 8
       },
       "version": 1
     },
-    "hash": "89012345678901234567890abcdef1234567890abcdef1234567890abcde",
+    "hash": "89012345678901234567890abcdef1234567890abcdef12345678901234",
     "tags": {}
   },
   {
     "event": {
       "event_id": "evt_010",
-      "event_type": "SecurityIssue",
+      "event_type": "Conversion",
       "payload": {
-        "holder_id": "warrant_holder_1",
-        "holder_name": "Strategic Partner",
+        "holder_id": "investor_2",
+        "holder_name": "Tech Angels Fund",
         "group": "Investors",
-        "security_class": "WARRANT",
-        "warrant_shares": 200000,
-        "exercise_price": 0.50,
-        "expiration_date": "2030-01-01",
-        "exercise_triggers": ["qualified_financing", "liquidation_event"],
-        "coverage_percentage": 10
+        "security_class_from": "SAFE_PRE",
+        "security_class_to": "PREFERRED",
+        "principal_amount": 500000,
+        "conversion_price": 0.02,
+        "conversion_shares": 25000000,
+        "round_name": "Series A"
       },
       "meta": {
-        "source_doc_hash": "doc_warrant_2023",
-        "created_by": "counsel",
-        "created_at": "2023-04-01T12:00:00+00:00",
-        "event_clock_iso": "2023-04-01T12:00:00.000000+00:00",
+        "source_doc_hash": "doc_safe_conversion_2023",
+        "created_by": "company_admin",
+        "created_at": "2023-09-01T00:00:00+00:00",
+        "event_clock_iso": "2023-09-01T00:00:00.000000+00:00",
         "event_clock_seq": 9
       },
       "version": 1
     },
-    "hash": "9012345678901234567890abcdef1234567890abcdef1234567890abcdef",
+    "hash": "9012345678901234567890abcdef1234567890abcdef123456789012345",
     "tags": {}
   },
   {
     "event": {
       "event_id": "evt_011",
-      "event_type": "SecurityIssue",
+      "event_type": "RoundClose",
       "payload": {
-        "holder_id": "rsa_holder_1",
-        "holder_name": "Early Employee",
-        "group": "Direct shareholders",
-        "security_class": "RSA",
-        "shares_issued": 75000,
-        "price_per_share": 0.001,
-        "total_value": 75,
-        "vesting_schedule": {
-          "type": "time_based",
-          "cliff_months": 12,
-          "vesting_months": 48,
-          "vested_shares": 0
-        },
-        "repurchase_rights": true
+        "round_name": "Series A",
+        "round_type": "equity",
+        "pre_money_valuation": 20000000,
+        "new_money": 4000000,
+        "post_money_valuation": 24000000,
+        "price_per_share": 0.02,
+        "currency": "USD"
       },
       "meta": {
-        "source_doc_hash": "doc_rsa_grant_2023",
+        "source_doc_hash": "doc_series_a_close_2023",
         "created_by": "company_admin",
-        "created_at": "2023-04-15T14:00:00+00:00",
-        "event_clock_iso": "2023-04-15T14:00:00.000000+00:00",
+        "created_at": "2023-09-01T00:00:00+00:00",
+        "event_clock_iso": "2023-09-01T00:00:00.000000+00:00",
         "event_clock_seq": 10
       },
       "version": 1
     },
-    "hash": "012345678901234567890abcdef1234567890abcdef1234567890abcdef1",
+    "hash": "012345678901234567890abcdef1234567890abcdef1234567890123456",
     "tags": {}
   },
   {
     "event": {
       "event_id": "evt_012",
-      "event_type": "RoundClose",
+      "event_type": "SecurityIssue",
       "payload": {
+        "holder_id": "investor_3",
+        "holder_name": "Series A Ventures",
+        "group": "Investors",
+        "security_class": "PREFERRED",
+        "shares_issued": 200000,
+        "price_per_share": 0.02,
+        "investment_amount": 4000000,
         "round_name": "Series A",
-        "round_date": "2023-06-01",
-        "pre_money_valuation": 15000000,
-        "new_money": 5000000,
-        "post_money_valuation": 20000000,
-        "price_per_share": 1.00,
-        "currency": "USD",
-        "params": [
-          {"key": "pre_money_valuation", "value": 15000000},
-          {"key": "new_money", "value": 5000000},
-          {"key": "post_money_valuation", "value": 20000000},
-          {"key": "price_per_share", "value": 1.00},
-          {"key": "esop_target_pct_post", "value": 0.15},
-          {"key": "anti_dilution_type", "value": "broad_based_weighted_average"},
-          {"key": "pro_rata_enabled", "value": true},
-          {"key": "convertibles_convert", "value": true},
-          {"key": "warrants_exercise", "value": false}
-        ]
+        "liquidation_preference": 1.0,
+        "participation": true,
+        "anti_dilution": "broad_based_weighted_average"
       },
       "meta": {
-        "source_doc_hash": "doc_series_a_2023",
-        "created_by": "finance_ops",
-        "created_at": "2023-06-01T11:00:00+00:00",
-        "event_clock_iso": "2023-06-01T11:00:00.000000+00:00",
+        "source_doc_hash": "doc_series_a_investment_2023",
+        "created_by": "company_admin",
+        "created_at": "2023-09-01T00:00:00+00:00",
+        "event_clock_iso": "2023-09-01T00:00:00.000000+00:00",
         "event_clock_seq": 11
       },
       "version": 1
     },
-    "hash": "12345678901234567890abcdef1234567890abcdef1234567890abcdef12",
+    "hash": "12345678901234567890abcdef1234567890abcdef12345678901234567",
     "tags": {}
   },
   {
     "event": {
       "event_id": "evt_013",
-      "event_type": "SecurityIssue",
+      "event_type": "Transfer",
       "payload": {
-        "holder_id": "series_a_investor_1",
-        "holder_name": "Delta Ventures",
-        "group": "Investors",
-        "security_class": "PREFERRED",
-        "security_series": "A",
-        "investment_amount": 5000000,
-        "price_per_share": 1.00,
-        "liquidation_preference": {
-          "multiple": 1.0,
-          "participating": false
-        },
-        "anti_dilution": {
-          "type": "broad_based_weighted_average",
-          "denominator_includes_pool": true
-        },
-        "conversion_rights": {
-          "automatic_conversion_triggers": ["qualified_ipo", "majority_vote"],
-          "conversion_ratio": 1.0
-        },
-        "pro_rata_rights": true
+        "from_holder": "Alice Johnson",
+        "to_holder": "Alice Johnson (Spouse)",
+        "group": "Founders & ESOP",
+        "security_class": "COMMON",
+        "shares_transferred": 1000000,
+        "transfer_type": "gift",
+        "transfer_reason": "estate_planning"
       },
       "meta": {
-        "source_doc_hash": "doc_series_a_2023",
-        "created_by": "counsel",
-        "created_at": "2023-06-01T11:05:00+00:00",
-        "event_clock_iso": "2023-06-01T11:05:00.000000+00:00",
+        "source_doc_hash": "doc_transfer_2023",
+        "created_by": "company_admin",
+        "created_at": "2023-10-01T00:00:00+00:00",
+        "event_clock_iso": "2023-10-01T00:00:00.000000+00:00",
         "event_clock_seq": 12
       },
       "version": 1
     },
-    "hash": "2345678901234567890abcdef1234567890abcdef1234567890abcdef123",
+    "hash": "2345678901234567890abcdef1234567890abcdef123456789012345678",
     "tags": {}
   },
   {
     "event": {
       "event_id": "evt_014",
-      "event_type": "PoolIncrease",
+      "event_type": "Split",
       "payload": {
-        "pool_name": "ESOP",
-        "holder_name": "Employee Stock Option Pool",
-        "group": "Founders & ESOP",
-        "shares_added": 1000000,
-        "total_pool_size": 3000000,
-        "pool_percentage": 15.0,
-        "allocation_method": "post_money"
+        "split_ratio": 2.0,
+        "split_type": "forward",
+        "effective_date": "2023-11-01T00:00:00+00:00",
+        "reason": "stock_split"
       },
       "meta": {
-        "source_doc_hash": "doc_series_a_2023",
+        "source_doc_hash": "doc_stock_split_2023",
         "created_by": "company_admin",
-        "created_at": "2023-06-01T11:10:00+00:00",
-        "event_clock_iso": "2023-06-01T11:10:00.000000+00:00",
+        "created_at": "2023-11-01T00:00:00+00:00",
+        "event_clock_iso": "2023-11-01T00:00:00.000000+00:00",
         "event_clock_seq": 13
       },
       "version": 1
     },
-    "hash": "345678901234567890abcdef1234567890abcdef1234567890abcdef1234",
+    "hash": "345678901234567890abcdef1234567890abcdef1234567890123456789",
     "tags": {}
   },
   {
     "event": {
       "event_id": "evt_015",
-      "event_type": "SecurityIssue",
+      "event_type": "PoolIncrease",
       "payload": {
-        "holder_id": "employee_2",
-        "holder_name": "John Doe",
-        "group": "Direct shareholders",
-        "security_class": "RSU",
-        "shares_issued": 50000,
-        "price_per_share": 0.00,
-        "total_value": 0,
-        "vesting_schedule": {
-          "type": "time_based",
-          "cliff_months": 12,
-          "vesting_months": 48,
-          "vested_shares": 0
-        },
-        "settlement_method": "net_share_settlement"
+        "holder_id": "esop_pool",
+        "holder_name": "Employee Stock Option Pool",
+        "group": "Founders & ESOP",
+        "security_class": "ESOP",
+        "shares_added": 1000000,
+        "pool_type": "option_pool",
+        "reason": "employee_growth"
       },
       "meta": {
-        "source_doc_hash": "doc_rsu_grant_2023",
+        "source_doc_hash": "doc_esop_increase_2023",
         "created_by": "company_admin",
-        "created_at": "2023-07-01T09:00:00+00:00",
-        "event_clock_iso": "2023-07-01T09:00:00.000000+00:00",
+        "created_at": "2023-12-01T00:00:00+00:00",
+        "event_clock_iso": "2023-12-01T00:00:00.000000+00:00",
         "event_clock_seq": 14
       },
       "version": 1
     },
-    "hash": "45678901234567890abcdef1234567890abcdef1234567890abcdef12345",
+    "hash": "45678901234567890abcdef1234567890abcdef12345678901234567890",
     "tags": {}
   },
   {
@@ -472,31 +411,29 @@
       "event_id": "evt_016",
       "event_type": "SecurityIssue",
       "payload": {
-        "holder_id": "sar_holder_1",
-        "holder_name": "Executive",
-        "group": "Direct shareholders",
-        "security_class": "SAR",
-        "shares_issued": 100000,
-        "base_price": 1.00,
-        "total_value": 0,
+        "holder_id": "employee_3",
+        "holder_name": "David Kim",
+        "group": "Employees",
+        "security_class": "RSU",
+        "shares_issued": 75000,
         "vesting_schedule": {
           "type": "time_based",
           "cliff_months": 12,
           "vesting_months": 48,
           "vested_shares": 0
         },
-        "settlement_method": "cash_settlement"
+        "settlement_date": "2024-12-01T00:00:00+00:00"
       },
       "meta": {
-        "source_doc_hash": "doc_sar_grant_2023",
+        "source_doc_hash": "doc_rsu_grant_2023",
         "created_by": "company_admin",
-        "created_at": "2023-08-01T10:00:00+00:00",
-        "event_clock_iso": "2023-08-01T10:00:00.000000+00:00",
+        "created_at": "2023-12-01T00:00:00+00:00",
+        "event_clock_iso": "2023-12-01T00:00:00.000000+00:00",
         "event_clock_seq": 15
       },
       "version": 1
     },
-    "hash": "5678901234567890abcdef1234567890abcdef1234567890abcdef123456",
+    "hash": "5678901234567890abcdef1234567890abcdef123456789012345678901",
     "tags": {}
   }
 ]

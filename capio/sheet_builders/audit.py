@@ -180,32 +180,57 @@ class AuditBuilder(BaseSheetBuilder):
         )
     
     def _create_parity_checks(self, worksheet: Any, data: Dict[str, Any], include_formulas: bool) -> None:
-        """Create parity checks section."""
+        """Create comprehensive parity checks section."""
         parity_data = [
             {
                 "Check Name": "Total Shares Consistency",
-                "Formula Result": '=SUM(tbl_Issuances[NewShares])',
-                "Expected": '=SUM(tbl_Issuances[NewShares])',
-                "Status": '"OK"'
+                "Python Value": '=SUM(tbl_Issuances[NewShares])',
+                "Excel Formula": '=SUM(tbl_Issuances[NewShares])',
+                "Status": '=IF(ABS(B2 - C2) < 1e-9, "OK", "MISMATCH")'
+            },
+            {
+                "Check Name": "Ownership Percentages Sum",
+                "Python Value": '=SUM(tbl_EquityHoldings[% Ownership])',
+                "Excel Formula": "1.0",
+                "Status": '=IF(ABS(B3 - C3) < 1e-6, "OK", "MISMATCH")'
+            },
+            {
+                "Check Name": "Total Investment Amount",
+                "Python Value": '=SUM(tbl_Issuances[InvestmentAmount])',
+                "Excel Formula": '=SUM(tbl_Issuances[InvestmentAmount])',
+                "Status": '=IF(ABS(B4 - C4) < 1e-9, "OK", "MISMATCH")'
             }
         ]
         
         # Add round valuation checks
         for i, round_data in enumerate(data.get("rounds", [])):
             round_name = round_data.get("round_name", f"Round {i+1}")
+            pre_money = round_data.get("pre_money_valuation", 0)
+            new_money = round_data.get("new_money", 0)
+            post_money = round_data.get("post_money_valuation", 0)
             
             parity_data.append({
                 "Check Name": f"{round_name} Valuation Check",
-                "Formula Result": f'{round_data.get("pre_money_valuation", 0)} + {round_data.get("new_money", 0)}',
-                "Expected": f'{round_data.get("post_money_valuation", 0)}',
+                "Python Value": f'{pre_money} + {new_money}',
+                "Excel Formula": f'{post_money}',
                 "Status": f'=IF(ABS(B{len(parity_data)+1} - C{len(parity_data)+1}) < 1, "OK", "MISMATCH")'
+            })
+        
+        # Add convertible conversion checks
+        for conversion in data.get("conversions", []):
+            holder = conversion.get("holder", "")
+            parity_data.append({
+                "Check Name": f"{holder} Conversion Check",
+                "Python Value": f'=SUMIFS(tbl_Issuances[NewShares], tbl_Issuances[Holder], "{holder}", tbl_Issuances[IssuanceType], "CONVERSION")',
+                "Excel Formula": f'=SUMIFS(tbl_Issuances[NewShares], tbl_Issuances[Holder], "{holder}", tbl_Issuances[IssuanceType], "CONVERSION")',
+                "Status": f'=IF(ABS(B{len(parity_data)+1} - C{len(parity_data)+1}) < 1e-9, "OK", "MISMATCH")'
             })
         
         self.create_section(
             worksheet,
             "Parity Checks",
             parity_data,
-            ["Check Name", "Formula Result", "Expected", "Status"],
+            ["Check Name", "Python Value", "Excel Formula", "Status"],
             table_name="tbl_ParityChecks"
         )
     

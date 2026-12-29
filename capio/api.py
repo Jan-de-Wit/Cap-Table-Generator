@@ -10,6 +10,7 @@ import pandas as pd
 from models.events import Event
 from models.events import EventEnvelope
 from models.events import EventMetadata
+from capio.validation import validate_events, ValidationError
 
 
 def load_events_from_json(json_path: Path) -> list[EventEnvelope]:
@@ -53,8 +54,29 @@ def load_events_from_json(json_path: Path) -> list[EventEnvelope]:
 
 
 def get_events(json_path: Path) -> list[EventEnvelope]:
-    """Get events from JSON file (simplified interface)."""
-    return load_events_from_json(json_path)
+    """Get events from JSON file with validation."""
+    envelopes = load_events_from_json(json_path)
+    
+    # Convert to DataFrame for validation
+    events_df = pd.DataFrame([
+        {
+            "event_id": e.event.event_id,
+            "event_type": getattr(e.event.event_type, "value", e.event.event_type),
+            "payload": e.event.payload,
+            "created_at": e.event.meta.created_at,
+            "created_by": e.event.meta.created_by,
+            "event_clock_seq": e.event.meta.event_clock_seq,
+        }
+        for e in envelopes
+    ])
+    
+    # Validate events
+    is_valid, errors = validate_events(events_df)
+    if not is_valid:
+        error_msg = "Event validation failed:\n" + "\n".join(errors)
+        raise ValidationError(error_msg)
+    
+    return envelopes
 
 
 def get_snapshot(json_path: Path) -> dict[str, Any]:

@@ -19,8 +19,12 @@ class ConversionExtractor(BaseEventExtractor):
         notes_data = []
         safes_data = []
         conversions_data = []
+        anti_dilution_adjustments = []
         
-        for event in self._parsed_events:
+        # Sort events chronologically for proper anti-dilution processing
+        sorted_events = sorted(self._parsed_events, key=lambda x: (x.get("event_clock_seq", 0), x.get("event_id", "")))
+        
+        for event in sorted_events:
             event_type = event["event_type"]
             payload = event["payload"]
             
@@ -50,18 +54,36 @@ class ConversionExtractor(BaseEventExtractor):
                     })
             
             elif event_type == "Conversion":
-                conversions_data.append({
+                conversion_data = {
                     "holder": self.get_holder_name(payload),
                     "security_class_from": payload.get("security_class_from", ""),
                     "security_class_to": payload.get("security_class_to", ""),
                     "conversion_price": self.safe_decimal(payload.get("conversion_price", 0)),
                     "conversion_ratio": self.safe_decimal(payload.get("conversion_ratio", 1.0)),
                     "accrued_interest": self.safe_decimal(payload.get("accrued_interest", 0)),
-                    "conversion_triggers": payload.get("conversion_triggers", [])
-                })
+                    "conversion_triggers": payload.get("conversion_triggers", []),
+                    "original_shares": self.safe_decimal(payload.get("original_shares", 0)),
+                    "adjusted_shares": self.safe_decimal(payload.get("adjusted_shares", 0)),
+                    "anti_dilution_type": payload.get("anti_dilution_type", "broad_based_weighted_average")
+                }
+                conversions_data.append(conversion_data)
+                
+                # Calculate anti-dilution adjustment if applicable
+                if payload.get("anti_dilution_applied", False):
+                    anti_dilution_adjustments.append({
+                        "holder": conversion_data["holder"],
+                        "security_class": conversion_data["security_class_from"],
+                        "old_conversion_price": self.safe_decimal(payload.get("old_conversion_price", 0)),
+                        "new_conversion_price": conversion_data["conversion_price"],
+                        "original_shares": conversion_data["original_shares"],
+                        "adjusted_shares": conversion_data["adjusted_shares"],
+                        "adjustment_factor": self.safe_decimal(payload.get("adjustment_factor", 1.0)),
+                        "anti_dilution_type": conversion_data["anti_dilution_type"]
+                    })
         
         return {
             "notes": notes_data,
             "safes": safes_data,
-            "conversions": conversions_data
+            "conversions": conversions_data,
+            "anti_dilution_adjustments": anti_dilution_adjustments
         }

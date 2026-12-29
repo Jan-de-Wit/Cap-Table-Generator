@@ -60,7 +60,7 @@ class EventType(str, Enum):
     REDEMPTION = "Redemption"
     TENDER_OFFER = "TenderOffer"
     CHANGE_OF_CONTROL = "ChangeOfControl"
-    TGE = "TokenGenerationEvent"
+    TOKEN_GENERATION_EVENT = "TokenGenerationEvent"
     FORFEITURE = "Forfeiture"
     REBASE = "Rebase"
     MERGE = "Merge"

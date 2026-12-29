@@ -76,37 +76,49 @@ class WaterfallBuilder(BaseSheetBuilder):
         )
     
     def _create_distribution_calculation(self, worksheet: Any, data: Dict[str, Any], include_formulas: bool) -> None:
-        """Create distribution calculation section."""
+        """Create distribution calculation section with proper waterfall logic."""
         if include_formulas:
-            # Add formula-based distribution calculation
+            # Add comprehensive formula-based distribution calculation
             distribution_data = [
                 {
-                    "Step": "1. Senior Preferred",
-                    "Amount": "=SUMIFS(tbl_PreferenceStack[Liquidation Preference], tbl_PreferenceStack[Seniority], \"Senior\")",
-                    "Remaining": "=B5-B17"  # Exit Value - Senior Preferred Amount
+                    "Step": "1. Senior Preferred (Non-Participating)",
+                    "Amount": "=SUMIFS(tbl_PreferenceStack[Liquidation Preference], tbl_PreferenceStack[Seniority], \"Senior\", tbl_PreferenceStack[Participating], \"No\")",
+                    "Remaining": "=INDEX(tbl_WaterfallInputs[Value], 1) - B17"  # Exit Value - Senior Preferred Amount
                 },
                 {
-                    "Step": "2. Pari Passu Preferred", 
-                    "Amount": "=SUMIFS(tbl_PreferenceStack[Liquidation Preference], tbl_PreferenceStack[Seniority], \"Pari Passu\")",
-                    "Remaining": "=C17-B18"  # Previous Remaining - Pari Passu Amount
+                    "Step": "2. Senior Preferred (Participating)",
+                    "Amount": "=SUMIFS(tbl_PreferenceStack[Liquidation Preference], tbl_PreferenceStack[Seniority], \"Senior\", tbl_PreferenceStack[Participating], \"Yes\")",
+                    "Remaining": "=C17 - B18"  # Previous Remaining - Senior Participating Amount
                 },
                 {
-                    "Step": "3. Junior Preferred",
+                    "Step": "3. Pari Passu Preferred (Non-Participating)", 
+                    "Amount": "=SUMIFS(tbl_PreferenceStack[Liquidation Preference], tbl_PreferenceStack[Seniority], \"Pari Passu\", tbl_PreferenceStack[Participating], \"No\")",
+                    "Remaining": "=C18 - B19"  # Previous Remaining - Pari Passu Non-Participating Amount
+                },
+                {
+                    "Step": "4. Pari Passu Preferred (Participating)",
+                    "Amount": "=SUMIFS(tbl_PreferenceStack[Liquidation Preference], tbl_PreferenceStack[Seniority], \"Pari Passu\", tbl_PreferenceStack[Participating], \"Yes\")",
+                    "Remaining": "=C19 - B20"  # Previous Remaining - Pari Passu Participating Amount
+                },
+                {
+                    "Step": "5. Junior Preferred",
                     "Amount": "=SUMIFS(tbl_PreferenceStack[Liquidation Preference], tbl_PreferenceStack[Seniority], \"Junior\")",
-                    "Remaining": "=C18-B19"  # Previous Remaining - Junior Amount
+                    "Remaining": "=C20 - B21"  # Previous Remaining - Junior Amount
                 },
                 {
-                    "Step": "4. Common Stock",
-                    "Amount": "=MAX(0, C19)",  # Previous Remaining
+                    "Step": "6. Common Stock (As-Converted)",
+                    "Amount": "=MAX(0, C21)",  # Previous Remaining
                     "Remaining": "=0"
                 }
             ]
         else:
             distribution_data = [
-                {"Step": "1. Senior Preferred", "Amount": "TBD", "Remaining": "TBD"},
-                {"Step": "2. Pari Passu Preferred", "Amount": "TBD", "Remaining": "TBD"},
-                {"Step": "3. Junior Preferred", "Amount": "TBD", "Remaining": "TBD"},
-                {"Step": "4. Common Stock", "Amount": "TBD", "Remaining": "TBD"}
+                {"Step": "1. Senior Preferred (Non-Participating)", "Amount": "TBD", "Remaining": "TBD"},
+                {"Step": "2. Senior Preferred (Participating)", "Amount": "TBD", "Remaining": "TBD"},
+                {"Step": "3. Pari Passu Preferred (Non-Participating)", "Amount": "TBD", "Remaining": "TBD"},
+                {"Step": "4. Pari Passu Preferred (Participating)", "Amount": "TBD", "Remaining": "TBD"},
+                {"Step": "5. Junior Preferred", "Amount": "TBD", "Remaining": "TBD"},
+                {"Step": "6. Common Stock (As-Converted)", "Amount": "TBD", "Remaining": "TBD"}
             ]
         
         self.create_section(

@@ -7,24 +7,23 @@ This tests all 15 event types and the new modular architecture.
 import json
 import pandas as pd
 from pathlib import Path
+from capio.api import get_events
 from capio.excel_export import build_workbook
 
 def load_events_from_json(file_path: str) -> pd.DataFrame:
     """Load events from JSON file and convert to DataFrame."""
-    with open(file_path, 'r') as f:
-        events_data = json.load(f)
+    events = get_events(Path(file_path))
     
     # Extract event data into a flat structure
     events_list = []
-    for item in events_data:
-        event = item['event']
+    for e in events:
         events_list.append({
-            'event_id': event['event_id'],
-            'event_type': event['event_type'],
-            'payload': json.dumps(event['payload']),  # Store as JSON string
-            'meta': json.dumps(event['meta']),        # Store as JSON string
-            'event_clock_seq': event['meta']['event_clock_seq'],
-            'created_at': event['meta']['created_at']
+            'event_id': e.event.event_id,
+            'event_type': getattr(e.event.event_type, "value", e.event.event_type),
+            'payload': json.dumps(e.event.payload),  # Store as JSON string
+            'meta': json.dumps(e.event.meta.__dict__),  # Store as JSON string
+            'event_clock_seq': e.event.meta.event_clock_seq,
+            'created_at': e.event.meta.created_at
         })
     
     return pd.DataFrame(events_list)
@@ -35,7 +34,7 @@ def main():
     print("=" * 60)
     
     # Load sample events
-    sample_file = "sample_events_all_types.json"
+    sample_file = "sample_events.json"
     print(f"📁 Loading events from {sample_file}...")
     
     try:
@@ -50,15 +49,16 @@ def main():
         
         print(f"\n🔧 Generating Excel workbook...")
         
-        # Generate workbook with formulas
+        # Generate workbook with OCF enhancements and formulas
         workbook_bytes = build_workbook(
             events_df=events_df,
             include_formulas=True,
-            engine="xlsxwriter"
+            engine="xlsxwriter",
+            ocf_enhanced=True
         )
         
         # Save to file
-        output_file = "cap_table_all_events_test.xlsx"
+        output_file = "cap_table_ocf_enhanced_test.xlsx"
         with open(output_file, 'wb') as f:
             f.write(workbook_bytes)
         

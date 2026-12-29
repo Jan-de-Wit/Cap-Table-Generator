@@ -9,6 +9,10 @@ from .waterfall import WaterfallBuilder
 from .parameters import ParametersBuilder
 from .audit import AuditBuilder
 from .metadata import MetadataBuilder
+from .company_data import CompanyDataBuilder
+from .stakeholder_data import StakeholderDataBuilder
+from .security_data import SecurityDataBuilder
+from .validation import ValidationBuilder
 
 __all__ = [
     "BaseSheetBuilder",
@@ -20,4 +24,8 @@ __all__ = [
     "ParametersBuilder",
     "AuditBuilder",
     "MetadataBuilder",
+    "CompanyDataBuilder",
+    "StakeholderDataBuilder",
+    "SecurityDataBuilder",
+    "ValidationBuilder",
 ]

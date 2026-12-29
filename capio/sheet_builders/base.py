@@ -88,6 +88,13 @@ class BaseSheetBuilder(ABC):
                 start_row, start_col, start_row + nrows, start_col + ncols - 1,
                 {"name": table_name, "columns": headers}
             )
+        else:
+            # Create empty table structure for formulas to reference
+            headers = [{"header": c} for c in df.columns]
+            worksheet.add_table(
+                start_row, start_col, start_row + 1, start_col + len(df.columns) - 1,
+                {"name": table_name, "columns": headers}
+            )
         
         # Update current row (header + data rows + 1 spacer)
         self.current_row = start_row + nrows + 2

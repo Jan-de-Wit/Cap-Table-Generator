@@ -20,8 +20,8 @@ class TransactionsBuilder(BaseSheetBuilder):
         transactions_data = self._build_transactions_data(data)
         
         columns = [
-            "Event ID", "Timestamp", "Event Type", "Holder", "Security Class",
-            "Quantity", "Price", "Total Value", "Notes", "Round"
+            "Event ID", "Timestamp", "Event Type", "Holder", "SecurityClass",
+            "Shares", "Price", "InvestmentAmount", "Notes", "Round"
         ]
         
         self.create_section(
@@ -31,9 +31,9 @@ class TransactionsBuilder(BaseSheetBuilder):
             columns,
             table_name="tbl_Transactions_All",
             column_formats={
-                "Quantity": "shares",
+                "Shares": "shares",
                 "Price": "currency",
-                "Total Value": "currency"
+                "InvestmentAmount": "currency"
             }
         )
         
@@ -56,22 +56,25 @@ class TransactionsBuilder(BaseSheetBuilder):
         for _, event_row in events_df.iterrows():
             event_type = event_row.get("event_type", "")
             
-            # Parse payload JSON string
-            import json
-            try:
-                payload = json.loads(event_row.get("payload", "{}"))
-            except (json.JSONDecodeError, TypeError):
-                payload = {}
+            # Get payload - it's already a dictionary from get_events
+            payload = event_row.get("payload", {})
+            if isinstance(payload, str):
+                # If it's a string, parse it as JSON
+                import json
+                try:
+                    payload = json.loads(payload)
+                except (json.JSONDecodeError, TypeError):
+                    payload = {}
             
             transaction = {
                 "Event ID": event_row.get("event_id", ""),
                 "Timestamp": event_row.get("created_at", ""),
                 "Event Type": event_type,
                 "Holder": self._get_holder_name(payload),
-                "Security Class": payload.get("security_class", ""),
-                "Quantity": self._get_quantity(payload, event_type),
+                "SecurityClass": payload.get("security_class", ""),
+                "Shares": self._get_quantity(payload, event_type),
                 "Price": self._get_price(payload, event_type),
-                "Total Value": self._get_total_value(payload, event_type),
+                "InvestmentAmount": self._get_total_value(payload, event_type),
                 "Notes": self._get_notes(payload, event_type),
                 "Round": payload.get("round_name", "")
             }
@@ -114,6 +117,11 @@ class TransactionsBuilder(BaseSheetBuilder):
     
     def _get_total_value(self, payload: Dict[str, Any], event_type: str) -> float:
         """Calculate total value."""
+        # For SecurityIssue, use investment_amount directly
+        if event_type == "SecurityIssue":
+            return payload.get("investment_amount", 0.0)
+        
+        # For other events, calculate quantity * price
         quantity = self._get_quantity(payload, event_type)
         price = self._get_price(payload, event_type)
         return quantity * price if quantity and price else 0.0

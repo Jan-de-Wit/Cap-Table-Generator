@@ -10,7 +10,7 @@ from .base import BaseSheetBuilder
 
 
 class ParametersBuilder(BaseSheetBuilder):
-    """Build Parameters sheet with round parameters and configuration."""
+    """Build Parameters sheet with round parameters and policy configuration."""
     
     def create(self, data: Dict[str, Any], include_formulas: bool = True) -> None:
         """Create Parameters sheet."""
@@ -21,195 +21,165 @@ class ParametersBuilder(BaseSheetBuilder):
         self.add_spacer(worksheet)
         
         # Create parameter sections
-        self._create_round_index(worksheet, data)
         self._create_round_parameters(worksheet, data, include_formulas)
-        self._create_global_parameters(worksheet, include_formulas)
-        self._create_policy_flags(worksheet, include_formulas)
-        self._add_lookup_helpers(worksheet, include_formulas)
+        self._create_policy_settings(worksheet, data, include_formulas)
+        self._create_anti_dilution_settings(worksheet, data, include_formulas)
+        self._create_esop_settings(worksheet, data, include_formulas)
+        self._create_conversion_settings(worksheet, data, include_formulas)
         
         # Formatting
         self._apply_formatting(worksheet)
     
-    def _create_round_index(self, worksheet: Any, data: Dict[str, Any]) -> None:
-        """Create round index table."""
-        round_index_data = []
-        for i, round_data in enumerate(data.get("rounds", [])):
-            round_name = round_data.get("round_name", f"Round {i+1}")
-            table_name = f"tbl_Round{i+1}_Params"
-            round_index_data.append({
+    def _create_round_parameters(self, worksheet: Any, data: Dict[str, Any], include_formulas: bool) -> None:
+        """Create round parameters section."""
+        round_params = []
+        
+        for round_data in data.get("rounds", []):
+            round_name = round_data.get("round_name", "")
+            params = round_data.get("params", [])
+            
+            # Extract common parameters
+            esop_target_pre = next((p.get("value", 0) for p in params if p.get("key") == "esop_target_pct_pre"), 0)
+            esop_target_post = next((p.get("value", 0) for p in params if p.get("key") == "esop_target_pct_post"), 0)
+            anti_dilution_type = next((p.get("value", "broad_based_weighted_average") for p in params if p.get("key") == "anti_dilution_type"), "broad_based_weighted_average")
+            pro_rata_enabled = next((p.get("value", True) for p in params if p.get("key") == "pro_rata_enabled"), True)
+            convertibles_convert = next((p.get("value", True) for p in params if p.get("key") == "convertibles_convert"), True)
+            warrants_exercise = next((p.get("value", True) for p in params if p.get("key") == "warrants_exercise"), True)
+            pay_to_play_enabled = next((p.get("value", False) for p in params if p.get("key") == "pay_to_play_enabled"), False)
+            redemption_rights = next((p.get("value", False) for p in params if p.get("key") == "redemption_rights"), False)
+            
+            round_params.append({
                 "Round": round_name,
-                "Table Name": table_name,
-                "Start Row": self.current_row + 3 + i * 20  # Approximate
+                "Date": round_data.get("round_date", ""),
+                "Pre-Money Valuation": round_data.get("pre_money_valuation", 0),
+                "New Money": round_data.get("new_money", 0),
+                "Post-Money Valuation": round_data.get("post_money_valuation", 0),
+                "Price per Share": round_data.get("price_per_share", 0),
+                "ESOP Target % (Pre)": esop_target_pre,
+                "ESOP Target % (Post)": esop_target_post,
+                "Anti-Dilution Type": anti_dilution_type,
+                "Pro Rata Enabled": pro_rata_enabled,
+                "Convertibles Convert": convertibles_convert,
+                "Warrants Exercise": warrants_exercise,
+                "Pay-to-Play": pay_to_play_enabled,
+                "Redemption Rights": redemption_rights
             })
         
         self.create_section(
             worksheet,
-            "Round Index",
-            round_index_data,
-            ["Round", "Table Name", "Start Row"],
-            table_name="tbl_RoundIndex"
+            "Round Parameters",
+            round_params,
+            ["Round", "Date", "Pre-Money Valuation", "New Money", "Post-Money Valuation", "Price per Share", 
+             "ESOP Target % (Pre)", "ESOP Target % (Post)", "Anti-Dilution Type", "Pro Rata Enabled", 
+             "Convertibles Convert", "Warrants Exercise", "Pay-to-Play", "Redemption Rights"],
+            table_name="tbl_RoundParameters",
+            column_formats={
+                "Pre-Money Valuation": "currency",
+                "New Money": "currency",
+                "Post-Money Valuation": "currency",
+                "Price per Share": "currency",
+                "ESOP Target % (Pre)": "percent",
+                "ESOP Target % (Post)": "percent"
+            }
         )
     
-    def _create_round_parameters(self, worksheet: Any, data: Dict[str, Any], include_formulas: bool) -> None:
-        """Create round-specific parameter tables."""
-        for i, round_data in enumerate(data.get("rounds", [])):
-            round_name = round_data.get("round_name", f"Round {i+1}")
-            
-            # Build comprehensive parameter list
-            all_params = []
-            
-            # Add existing params from JSON
-            params = round_data.get("params", [])
-            for param in params:
-                all_params.append({
-                    "key": param.get("key", ""),
-                    "value": param.get("value", "")
-                })
-            
-            # Add computed parameters
-            all_params.extend([
-                {"key": "round_name", "value": round_name},
-                {"key": "round_date", "value": round_data.get("round_date", "")},
-                {"key": "pre_money_valuation", "value": round_data.get("pre_money_valuation", 0)},
-                {"key": "post_money_valuation", "value": round_data.get("post_money_valuation", 0)},
-                {"key": "new_money", "value": round_data.get("new_money", 0)},
-                {"key": "price_per_share", "value": round_data.get("price_per_share", 0)},
-                {"key": "currency", "value": round_data.get("currency", "USD")},
-            ])
-            
-            # Add ESOP parameters
-            esop_target_post = next((p.get("value", 0) for p in params if p.get("key") == "esop_target_pct_post"), 0)
-            all_params.extend([
-                {"key": "esop_target_pct_pre", "value": 0},  # Will be calculated
-                {"key": "esop_target_pct_post", "value": esop_target_post},
-                {"key": "esop_refresh_shares", "value": 0},  # Will be calculated
-            ])
-            
-            # Add convertible conversion flags
-            has_notes = any(note.get("conversion_triggers", []) for note in data.get("notes", []))
-            has_safes = any(safe.get("conversion_triggers", []) for safe in data.get("safes", []))
-            all_params.extend([
-                {"key": "convertibles_convert", "value": has_notes or has_safes},
-                {"key": "warrants_exercise", "value": len(data.get("warrants", [])) > 0},
-            ])
-            
-            # Add anti-dilution parameters
-            all_params.extend([
-                {"key": "anti_dilution_type", "value": "broad_based_weighted_average"},
-                {"key": "anti_dilution_denominator_includes_pool", "value": True},
-            ])
-            
-            # Add pro-rata parameters
-            all_params.extend([
-                {"key": "pro_rata_enabled", "value": True},
-                {"key": "pro_rata_method", "value": "same_class"},
-            ])
-            
-            self.create_section(
-                worksheet,
-                f"{round_name} Parameters",
-                all_params,
-                ["key", "value"],
-                table_name=f"tbl_Round{i+1}_Params"
-            )
-    
-    def _create_global_parameters(self, worksheet: Any, include_formulas: bool) -> None:
-        """Create global parameters section."""
-        global_params = [
-            {"key": "company_name", "value": "Example Company Inc."},
-            {"key": "jurisdiction", "value": "Delaware"},
-            {"key": "authorized_shares", "value": 100000000},
-            {"key": "par_value", "value": 0.001},
-            {"key": "default_currency", "value": "USD"},
-            {"key": "fiscal_year_end", "value": "December 31"},
+    def _create_policy_settings(self, worksheet: Any, data: Dict[str, Any], include_formulas: bool) -> None:
+        """Create policy settings section."""
+        policy_data = [
+            {"Policy": "Fully Diluted Basis", "Value": "Treasury Method", "Description": "Method for calculating FD shares"},
+            {"Policy": "Option Pool Treatment", "Value": "Pre-Money", "Description": "Whether pool dilutes existing or new investors"},
+            {"Policy": "SAFE Framework", "Value": "Pre-Money", "Description": "Pre-money vs post-money SAFE framework"},
+            {"Policy": "Anti-Dilution Denominator", "Value": "Includes Pool", "Description": "Whether option pool included in anti-dilution denominator"},
+            {"Policy": "Conversion Triggers", "Value": "Qualified Financing", "Description": "Automatic conversion triggers"},
+            {"Policy": "Vesting Acceleration", "Value": "Double Trigger", "Description": "Single or double trigger acceleration"},
+            {"Policy": "Transfer Restrictions", "Value": "ROFR + Co-Sale", "Description": "Right of first refusal and co-sale rights"},
+            {"Policy": "Drag-Along Threshold", "Value": "Majority", "Description": "Threshold for drag-along rights"}
         ]
         
         self.create_section(
             worksheet,
-            "Global Parameters",
-            global_params,
-            ["key", "value"],
-            table_name="tbl_GlobalParams"
+            "Policy Settings",
+            policy_data,
+            ["Policy", "Value", "Description"],
+            table_name="tbl_PolicySettings"
         )
     
-    def _create_policy_flags(self, worksheet: Any, include_formulas: bool) -> None:
-        """Create policy flags section."""
-        policy_flags = [
-            {"key": "anti_dilution_enabled", "value": True, "description": "Enable anti-dilution protection"},
-            {"key": "pro_rata_enabled", "value": True, "description": "Enable pro-rata rights"},
-            {"key": "drag_along_enabled", "value": True, "description": "Enable drag-along rights"},
-            {"key": "tag_along_enabled", "value": True, "description": "Enable tag-along rights"},
-            {"key": "pay_to_play_enabled", "value": False, "description": "Enable pay-to-play provisions"},
-            {"key": "redemption_rights_enabled", "value": False, "description": "Enable redemption rights"},
+    def _create_anti_dilution_settings(self, worksheet: Any, data: Dict[str, Any], include_formulas: bool) -> None:
+        """Create anti-dilution settings section."""
+        anti_dilution_data = [
+            {"Setting": "Broad-Based Weighted Average", "Formula_Value": "CP2 = CP1 × (A + (C/CP1)) / (A + (C/Pnew))", "Description": "Standard anti-dilution formula"},
+            {"Setting": "Narrow-Based Weighted Average", "Formula_Value": "CP2 = CP1 × (A + (C/CP1)) / (A + (C/Pnew))", "Description": "Excludes option pool from denominator"},
+            {"Setting": "Full Ratchet", "Formula_Value": "CP2 = MIN(CP1, Pnew)", "Description": "Most aggressive anti-dilution protection"},
+            {"Setting": "Adjustment Threshold", "Formula_Value": "10%", "Description": "Minimum price reduction to trigger adjustment"},
+            {"Setting": "Denominator Includes Pool", "Formula_Value": "Yes", "Description": "Whether option pool included in denominator A"},
+            {"Setting": "Denominator Includes Treasury", "Formula_Value": "No", "Description": "Whether treasury shares included in denominator A"}
         ]
         
         self.create_section(
             worksheet,
-            "Policy Flags",
-            policy_flags,
-            ["key", "value", "description"],
-            table_name="tbl_PolicyFlags"
+            "Anti-Dilution Settings",
+            anti_dilution_data,
+            ["Setting", "Formula_Value", "Description"],
+            table_name="tbl_AntiDilutionSettings"
         )
     
-    def _add_lookup_helpers(self, worksheet: Any, include_formulas: bool) -> None:
-        """Add lookup helper formulas."""
-        if include_formulas:
-            helper_data = [
-                {
-                    "Formula Name": "Get Round Parameter",
-                    "Formula": '=XLOOKUP("RoundName", Data!tbl_Rounds[RoundName], Data!tbl_Rounds[PricePerShare], 0)',
-                    "Description": "Get round parameter from Data sheet"
-                },
-                {
-                    "Formula Name": "Get Holder Shares",
-                    "Formula": '=SUMIFS(Data!tbl_Issuances[NewShares], Data!tbl_Issuances[HolderName], "HolderName", Data!tbl_Issuances[Round], "RoundName")',
-                    "Description": "Get total shares for holder in specific round"
-                },
-                {
-                    "Formula Name": "Get Investment Amount",
-                    "Formula": '=SUMIFS(Data!tbl_Issuances[InvestmentAmount], Data!tbl_Issuances[HolderName], "HolderName", Data!tbl_Issuances[Round], "RoundName")',
-                    "Description": "Get total investment amount for holder in specific round"
-                },
-                {
-                    "Formula Name": "Get Conversion Shares",
-                    "Formula": '=SUMIFS(Data!tbl_Conversions[SharesConverted], Data!tbl_Conversions[HolderName], "HolderName", Data!tbl_Conversions[Round], "RoundName")',
-                    "Description": "Get converted shares for holder in specific round"
-                },
-                {
-                    "Formula Name": "Get Exercise Shares",
-                    "Formula": '=SUMIFS(Data!tbl_Exercises[SharesExercised], Data!tbl_Exercises[HolderName], "HolderName", Data!tbl_Exercises[Round], "RoundName")',
-                    "Description": "Get exercised shares for holder in specific round"
-                },
-                {
-                    "Formula Name": "Get Total Outstanding Convertibles",
-                    "Formula": '=SUM(Data!tbl_Notes[Principal]) + SUM(Data!tbl_SAFEs[Amount])',
-                    "Description": "Get total outstanding convertible instruments"
-                }
-            ]
-        else:
-            helper_data = [
-                {"Formula Name": "Get Round Parameter", "Formula": "XLOOKUP formula", "Description": "Get round parameter from Data sheet"},
-                {"Formula Name": "Get Holder Shares", "Formula": "SUMIFS formula", "Description": "Get total shares for holder in specific round"},
-                {"Formula Name": "Get Investment Amount", "Formula": "SUMIFS formula", "Description": "Get total investment amount for holder in specific round"},
-                {"Formula Name": "Get Conversion Shares", "Formula": "SUMIFS formula", "Description": "Get converted shares for holder in specific round"},
-                {"Formula Name": "Get Exercise Shares", "Formula": "SUMIFS formula", "Description": "Get exercised shares for holder in specific round"},
-                {"Formula Name": "Get Total Outstanding Convertibles", "Formula": "SUM formula", "Description": "Get total outstanding convertible instruments"}
-            ]
+    def _create_esop_settings(self, worksheet: Any, data: Dict[str, Any], include_formulas: bool) -> None:
+        """Create ESOP settings section."""
+        esop_data = [
+            {"Setting": "Target Pool Size", "Value": "15%", "Description": "Target ESOP percentage of FD shares"},
+            {"Setting": "Pool Refresh Policy", "Value": "Pre-Money", "Description": "When pool is refreshed relative to round"},
+            {"Setting": "Vesting Schedule", "Value": "4 years, 1-year cliff", "Description": "Standard vesting schedule"},
+            {"Setting": "Exercise Window", "Value": "90 days", "Description": "Post-termination exercise window"},
+            {"Setting": "Early Exercise", "Value": "Allowed", "Description": "Whether early exercise is permitted"},
+            {"Setting": "Net Exercise", "Value": "Allowed", "Description": "Whether net exercise is permitted"},
+            {"Setting": "Repurchase Rights", "Value": "At Cost", "Description": "Company repurchase rights for unvested shares"}
+        ]
         
         self.create_section(
             worksheet,
-            "Lookup Helper Formulas",
-            helper_data,
-            ["Formula Name", "Formula", "Description"],
-            table_name="tbl_ParametersLookupHelpers"
+            "ESOP Settings",
+            esop_data,
+            ["Setting", "Value", "Description"],
+            table_name="tbl_ESOPSettings"
+        )
+    
+    def _create_conversion_settings(self, worksheet: Any, data: Dict[str, Any], include_formulas: bool) -> None:
+        """Create conversion settings section."""
+        conversion_data = [
+            {"Instrument": "Convertible Notes", "Conversion Price": "MIN(Cap/PreMoneyShares, RoundPrice*(1-Discount))", "Description": "Better of cap or discount"},
+            {"Instrument": "SAFE Pre-Money", "Conversion Price": "MIN(Cap/PreMoneyShares, RoundPrice*(1-Discount))", "Description": "Better of cap or discount"},
+            {"Instrument": "SAFE Post-Money", "Conversion Price": "RoundPrice", "Description": "Round price"},
+            {"Instrument": "Warrants", "Conversion Price": "Strike Price", "Description": "Fixed exercise price"},
+            {"Instrument": "Options", "Conversion Price": "Strike Price", "Description": "Fixed exercise price"},
+            {"Instrument": "Preferred Stock", "Conversion Price": "1:1 (with anti-dilution)", "Description": "1:1 conversion with anti-dilution adjustments"}
+        ]
+        
+        self.create_section(
+            worksheet,
+            "Conversion Settings",
+            conversion_data,
+            ["Instrument", "Conversion Price", "Description"],
+            table_name="tbl_ConversionSettings"
         )
     
     def _apply_formatting(self, worksheet: Any) -> None:
         """Apply formatting to the worksheet."""
+        from capio.formula_helpers.formatters import create_formatted_cell
+        
         # Freeze first row
         worksheet.freeze_panes(1, 0)
         
-        # Set column widths
-        worksheet.set_column(0, 0, 25)  # key/Formula Name
-        worksheet.set_column(1, 1, 20)  # value/Formula
-        worksheet.set_column(2, 2, 30)  # description/Additional
+        # Create format objects
+        currency_format = create_formatted_cell(self.workbook, "currency")
+        percent_format = create_formatted_cell(self.workbook, "percent")
+        
+        # Set column widths with proper formatting
+        worksheet.set_column(0, 0, 25)  # Round/Policy/Setting/Instrument
+        worksheet.set_column(1, 1, 20)  # Date/Value/Formula
+        worksheet.set_column(2, 2, 15, currency_format)  # Pre-Money Valuation - currency format
+        worksheet.set_column(3, 3, 15, currency_format)  # New Money - currency format
+        worksheet.set_column(4, 4, 15, currency_format)  # Post-Money Valuation - currency format
+        worksheet.set_column(5, 5, 15, currency_format)  # Price per Share - currency format
+        worksheet.set_column(6, 6, 15, percent_format)  # ESOP Target % (Pre) - percent format
+        worksheet.set_column(7, 7, 15, percent_format)  # ESOP Target % (Post) - percent format
+        worksheet.set_column(8, 8, 20)  # Additional columns

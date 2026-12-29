@@ -27,7 +27,7 @@ class EquityExtractor(BaseEventExtractor):
         initial_round_created = False
         
         # Sort events by sequence to process in chronological order
-        sorted_events = sorted(self._parsed_events, key=lambda x: x.get("event_clock_seq", 0))
+        sorted_events = sorted(self._parsed_events, key=lambda x: (x.get("event_clock_seq", 0), x.get("event_id", "")))
         
         for event in sorted_events:
             event_type = event["event_type"]
@@ -79,7 +79,8 @@ class EquityExtractor(BaseEventExtractor):
                     # Add shares to total
                     # If shares is 0 but we have investment amount, calculate shares for display
                     if shares == 0 and investment_amount > 0 and payload.get("price_per_share", 0) > 0:
-                        calculated_shares = investment_amount / payload.get("price_per_share", 1)
+                        price_per_share = self.safe_decimal(payload.get("price_per_share", 1))
+                        calculated_shares = investment_amount / price_per_share
                         shareholders_by_name[holder_name]["total_shares"] += calculated_shares
                     else:
                         shareholders_by_name[holder_name]["total_shares"] += shares
